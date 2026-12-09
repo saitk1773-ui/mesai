@@ -47,6 +47,12 @@
   @keyframes don { to { transform:rotate(360deg); } }
   footer { color:var(--gri); font-size:12px; text-align:center; padding:0 22px 24px; max-width:440px; line-height:1.5; }
   ol { padding-left:20px; line-height:1.6; }
+  .adimlar { margin:12px 0 4px; }
+  .adimlar h3 { font-size:15px; margin:14px 0 4px; color:var(--mavi); }
+  .adimlar ol { margin:4px 0; padding-left:22px; font-size:15px; }
+  .adimlar li { margin:5px 0; }
+  .adimlar b { white-space:nowrap; }
+  .bilgi-kutu { background:#e8f0fe; color:#174ea6; border-radius:10px; padding:10px 12px; margin-top:12px; font-size:14px; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -88,6 +94,7 @@
     </div>
     <button id="okut-btn" class="buyuk">GİRİŞ YAP</button>
     <div id="ana-hata" class="hata-kutu"></div>
+    <div id="ana-izin-ipucu" class="bilgi-kutu" style="display:none">İlk basışta telefon <b>konum izni</b> isteyecek. Lütfen <b>“İzin Ver”</b> deyin; konum sadece o an bir kez alınır.</div>
     <p class="alt merkez" id="ana-not">Butona bastığınızda saatiniz kaydedilir.</p>
   </section>
 
@@ -95,8 +102,25 @@
   <section id="e-izin" class="ekran kart">
     <h2>Konum izni kapalı</h2>
     <p>Kaydın ofiste yapıldığını doğrulamak için konum izni gerekiyor. Konum yalnızca butona bastığınız anda bir kez alınır.</p>
-    <p class="alt" id="izin-talimat"></p>
     <div id="izin-hala" class="hata-kutu"></div>
+    <div class="adimlar" id="izin-ios">
+      <h3>iPhone (Safari)</h3>
+      <ol>
+        <li>Adres çubuğunun solundaki <b>aA</b> (veya <b>☰</b>) simgesine dokunun › <b>Web Sitesi Ayarları</b> › <b>Konum</b> › <b>İzin Ver</b>.</li>
+        <li>Olmazsa: <b>Ayarlar</b> › <b>Uygulamalar</b> › <b>Safari</b> › <b>Konum</b> › <b>İzin Ver</b> (eski iOS'ta: Ayarlar › Safari › Konum).</li>
+        <li>Hâlâ olmazsa: <b>Ayarlar</b> › <b>Gizlilik ve Güvenlik</b> › <b>Konum Servisleri</b> açık olsun › <b>Safari Web Siteleri</b> › <b>Uygulamayı Kullanırken</b>.</li>
+        <li>Sonra aşağıdaki butona basın.</li>
+      </ol>
+    </div>
+    <div class="adimlar" id="izin-android">
+      <h3>Android (Chrome)</h3>
+      <ol>
+        <li>Telefonun üstten açılan menüsünde <b>Konum</b> açık olsun.</li>
+        <li>Adres çubuğunun solundaki <b>ayar / kilit</b> simgesine dokunun › <b>İzinler</b> › <b>Konum</b> › <b>İzin ver</b>.</li>
+        <li>Olmazsa: <b>Ayarlar</b> › <b>Uygulamalar</b> › <b>Chrome</b> › <b>İzinler</b> › <b>Konum</b> › <b>Uygulamayı kullanırken izin ver</b>.</li>
+        <li>Sonra aşağıdaki butona basın.</li>
+      </ol>
+    </div>
     <button id="izin-tekrar" class="birincil">İzni açtım, tekrar dene</button>
     <button id="izin-konumsuz" class="ikincil">Konumsuz kaydet (yöneticiye uyarılı görünür)</button>
   </section>
@@ -236,6 +260,7 @@
       ? 'Mesai bitiminde çıkış yaparken basın. Daha sonra tekrar basarsanız son çıkış saati geçerli olur.'
       : 'Ofise geldiğinizde basın.';
     kutu('ana-hata', '');
+    $('ana-izin-ipucu').style.display = depo.al('mt_konum_ok') ? 'none' : 'block';
     goster('e-ana');
   }
 
@@ -332,7 +357,7 @@
       yukleniyor('Kaydediliyor…');
       var veri = { islem: 'okut', token: depo.al(DEPO_TOKEN), cihaz: cihazKimligi(), ofis: ofisKod };
       if (k.hata) veri.konumHata = k.hata;
-      else { veri.lat = k.lat; veri.lng = k.lng; veri.dogruluk = k.dogruluk; }
+      else { veri.lat = k.lat; veri.lng = k.lng; veri.dogruluk = k.dogruluk; depo.yaz('mt_konum_ok', '1'); }
       return api(veri);
     }).then(function (r) {
       if (!r) return;
@@ -349,12 +374,17 @@
     });
   }
 
-  function izinEkrani() {
+  function telefonSistemi() {
     var ua = navigator.userAgent || '';
-    var ios = /iPhone|iPad|iPod/.test(ua);
-    $('izin-talimat').textContent = ios
-      ? 'iPhone: 1) Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri açık olsun › Safari Web Siteleri › "Uygulamayı Kullanırken". 2) Ayarlar › Uygulamalar › Safari › Konum › "Sor" (eski iOS: Ayarlar › Safari › Konum). Sonra bu sayfaya dönüp tekrar deneyin.'
-      : 'Android: adres çubuğundaki kilit/ayar simgesine dokunun › İzinler › Konum › İzin ver. Telefonun konumu (GPS) da açık olmalı.';
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'bilinmiyor';
+  }
+
+  function izinEkrani() {
+    var sistem = telefonSistemi();
+    $('izin-ios').style.display = sistem === 'android' ? 'none' : 'block';
+    $('izin-android').style.display = sistem === 'ios' ? 'none' : 'block';
     var tekrar = false;
     try { tekrar = sessionStorage.getItem('mt_izin_tekrar') === '1'; } catch (e) {}
     kutu('izin-hala', tekrar ? 'Konum hâlâ kapalı görünüyor. Ayarı değiştirdikten sonra bu sekmeyi kapatıp QR kodu yeniden okutun.' : '');
