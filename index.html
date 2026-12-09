@@ -352,7 +352,7 @@
     var ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/.test(ua);
     $('izin-talimat').textContent = ios
-      ? 'iPhone: Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri › Safari Web Siteleri › "Uygulamayı Kullanırken". Sonra bu sayfaya dönüp tekrar deneyin.'
+      ? 'iPhone: 1) Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri açık olsun › Safari Web Siteleri › "Uygulamayı Kullanırken". 2) Ayarlar › Uygulamalar › Safari › Konum › "Sor" (eski iOS: Ayarlar › Safari › Konum). Sonra bu sayfaya dönüp tekrar deneyin.'
       : 'Android: adres çubuğundaki kilit/ayar simgesine dokunun › İzinler › Konum › İzin ver. Telefonun konumu (GPS) da açık olmalı.';
     goster('e-izin');
   }
