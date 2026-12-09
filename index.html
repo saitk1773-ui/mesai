@@ -96,6 +96,7 @@
     <h2>Konum izni kapalı</h2>
     <p>Kaydın ofiste yapıldığını doğrulamak için konum izni gerekiyor. Konum yalnızca butona bastığınız anda bir kez alınır.</p>
     <p class="alt" id="izin-talimat"></p>
+    <div id="izin-hala" class="hata-kutu"></div>
     <button id="izin-tekrar" class="birincil">İzni açtım, tekrar dene</button>
     <button id="izin-konumsuz" class="ikincil">Konumsuz kaydet (yöneticiye uyarılı görünür)</button>
   </section>
@@ -336,7 +337,7 @@
     }).then(function (r) {
       if (!r) return;
       mesgul = false;
-      if (r.ok) { sonDurum = { ad: r.ad, ofisAdi: r.ofisAdi, giris: r.giris, cikis: r.cikis, sonraki: r.sonraki }; sonucGoster(r); }
+      if (r.ok) { try { sessionStorage.removeItem('mt_izin_tekrar'); } catch (e) {} sonDurum = { ad: r.ad, ofisAdi: r.ofisAdi, giris: r.giris, cikis: r.cikis, sonraki: r.sonraki }; sonucGoster(r); }
       else if (r.kod === 'TOKEN') { depo.sil(DEPO_TOKEN); basla(); }
       else if (r.ag) {
         // Ağ hatası: kaydın sunucuya ulaşıp ulaşmadığı belli değil; durum yeniden sorgulanır
@@ -354,6 +355,9 @@
     $('izin-talimat').textContent = ios
       ? 'iPhone: 1) Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri açık olsun › Safari Web Siteleri › "Uygulamayı Kullanırken". 2) Ayarlar › Uygulamalar › Safari › Konum › "Sor" (eski iOS: Ayarlar › Safari › Konum). Sonra bu sayfaya dönüp tekrar deneyin.'
       : 'Android: adres çubuğundaki kilit/ayar simgesine dokunun › İzinler › Konum › İzin ver. Telefonun konumu (GPS) da açık olmalı.';
+    var tekrar = false;
+    try { tekrar = sessionStorage.getItem('mt_izin_tekrar') === '1'; } catch (e) {}
+    kutu('izin-hala', tekrar ? 'Konum hâlâ kapalı görünüyor. Ayarı değiştirdikten sonra bu sekmeyi kapatıp QR kodu yeniden okutun.' : '');
     goster('e-izin');
   }
 
@@ -388,7 +392,11 @@
   $('kayit-btn').addEventListener('click', kayitOl);
   $('kayit-kod').addEventListener('keydown', function (e) { if (e.key === 'Enter') kayitOl(); });
   $('okut-btn').addEventListener('click', function () { okut(false); });
-  $('izin-tekrar').addEventListener('click', function () { okut(false); });
+  // Safari, aynı sayfada önceki "konum yok" cevabını hatırlar; izni yeniden sorması için sayfa yenilenir
+  $('izin-tekrar').addEventListener('click', function () {
+    try { sessionStorage.setItem('mt_izin_tekrar', '1'); } catch (e) {}
+    location.reload();
+  });
   $('izin-konumsuz').addEventListener('click', function () { okut(true); });
   $('sonuc-tamam').addEventListener('click', function () { if (sonDurum) anaGoster(sonDurum); else basla(); });
   $('hata-tekrar').addEventListener('click', function () { if (tekrarIslem) tekrarIslem(); });
