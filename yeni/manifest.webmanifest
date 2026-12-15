@@ -1,0 +1,16 @@
+{
+  "name": "Shelton Mesai Yönetimi",
+  "short_name": "Mesai",
+  "description": "Shelton ofis mesai takibi, raporlar ve izinler",
+  "lang": "tr",
+  "start_url": "/yonetim/",
+  "scope": "/yonetim/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
+  "icons": [
+    { "src": "/yonetim/ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/yonetim/ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/yonetim/ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
